@@ -43,47 +43,47 @@ Krikbuzz Live combines a stadium-inspired dark interface, a simulated India vers
 
 ### 01 · Match dashboard
 
-![Authenticated match dashboard](docs/screenshots/match-dashboard.webp)
+![Authenticated match dashboard](docs/screenshots/match-dashboard.webp.png)
 
 *Authenticated match dashboard.*
 
 ### 02 · Live commentary and delivery feed
 
-![Ball-by-ball commentary](docs/screenshots/live-commentary.webp)
+![Ball-by-ball commentary](docs/screenshots/live-commentary.webp.png)
 
 *Ball-by-ball commentary.*
 
-![Detailed delivery feed](docs/screenshots/live-delivery-feed.webp)
+![Detailed delivery feed](docs/screenshots/live-delivery-feed.webp.png)
 
 *Detailed delivery feed.*
 
 ### 03 · Scorecard
 
-![Player scorecard](docs/screenshots/scorecard.webp)
+![Player scorecard](docs/screenshots/scorecard.webp.png)
 
 *Player scorecard.*
 
 ### 04 · Fan predictions
 
-![Fan predictions and locked-over state](docs/screenshots/fan-predictions.webp)
+![Fan predictions and locked-over state](docs/screenshots/fan-predictions.webp.png)
 
 *Fan predictions and locked-over state.*
 
 ### 05 · Fan Zone
 
-![Fan Zone conversation](docs/screenshots/fan-zone.webp)
+![Fan Zone conversation](docs/screenshots/fan-zone.webp.png)
 
 *Fan Zone conversation.*
 
 ### 06 · Ask the Match
 
-![Ask the Match AI](docs/screenshots/ask-match-ai.webp)
+![Ask the Match AI](docs/screenshots/ask-match-ai.webp.png)
 
 *Ask the Match AI.*
 
 ### 07 · AI highlights
 
-![Innings highlights](docs/screenshots/ai-highlights.webp)
+![Innings highlights](docs/screenshots/ai-highlights.webp.png)
 
 *Innings highlights.*
 
@@ -295,7 +295,7 @@ This probe compares received sequences; it does not establish a sub-second laten
 
 **GitHub:** [KiranKumar01-01](https://github.com/KiranKumar01-01)
 
-Developed with AI assistance. The public [reference project](https://github.com/Chandushre/KrikkBuzz_LIve) informed documentation presentation and challenge understanding; this implementation uses its own Node.js/Express service structure.
+
 
 <div align="center">
 
