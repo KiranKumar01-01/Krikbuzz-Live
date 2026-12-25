@@ -1,92 +1,304 @@
-# Krikbuzz Live — India AI Open Round 2
+<div align="center">
 
-A mobile-first real-time cricket match centre using Node.js, Express, native WebSockets, PostgreSQL (or local Node SQLite), JWT authentication and optional Groq-powered AI commentary/chat moderation. All required API paths are exposed at the same origin as the UI.
+# 🏏 Krikbuzz Live
 
-**Status:** Source-code submission candidate. Local pure-logic tests can be run with `npm test`. A deployed application, database integration and 50-client latency result must be checked before submission; do not describe unrun checks as passed.
+### Every ball. Every moment. One match centre.
 
-## Windows PowerShell setup (Node 22+)
+A real-time cricket experience built for **India AI Open 2026 — Round 2**.
+
+![Node.js](https://img.shields.io/badge/Node.js-22%2B-339933?logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-API-222222?logo=express)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-4169E1?logo=postgresql&logoColor=white)
+![WebSocket](https://img.shields.io/badge/WebSocket-Realtime-0284c7)
+![Groq](https://img.shields.io/badge/Groq-AI-f55036)
+![Render](https://img.shields.io/badge/Render-Deployment-625bf6?logo=render)
+
+**[Live demo](https://krikbuzz-live-9wmv.onrender.com) · [API health](https://krikbuzz-live-9wmv.onrender.com/api/health) · [Source code](https://github.com/KiranKumar01-01/Krikbuzz-Live)**
+
+</div>
+
+## Product preview
+
+Krikbuzz Live combines a stadium-inspired dark interface, a simulated India versus Australia T20 match, live scores, fan engagement and match intelligence in one workspace.
+
+![Public match centre](docs/screenshots/landing-hero.webp)
+
+*Public match centre with live score, wickets, overs and run rate.*
+
+> Demo data: this is a simulated cricket experience, not an official live cricket data service. Screenshots were captured locally during development.
+
+## At a glance
+
+| Experience | What it provides |
+|---|---|
+| Live match centre | Scoreboard, wickets, overs, run rate and delivery events |
+| Scorecard and analytics | Player statistics, boundaries, extras and innings progression |
+| Fan predictions | Over-run buckets, locking and points-based leaderboard |
+| Fan Zone | Authenticated chat, AI moderation and rate limiting |
+| Ask the Match | Answers derived from recorded match facts |
+| AI highlights | Innings summaries with deterministic fallback |
+| Admin controls | Server-authorized simulator operations |
+
+## Interface gallery
+
+### 01 · Match dashboard
+
+![Authenticated match dashboard](docs/screenshots/match-dashboard.webp)
+
+*Authenticated match dashboard.*
+
+### 02 · Live commentary and delivery feed
+
+![Ball-by-ball commentary](docs/screenshots/live-commentary.webp)
+
+*Ball-by-ball commentary.*
+
+![Detailed delivery feed](docs/screenshots/live-delivery-feed.webp)
+
+*Detailed delivery feed.*
+
+### 03 · Scorecard
+
+![Player scorecard](docs/screenshots/scorecard.webp)
+
+*Player scorecard.*
+
+### 04 · Fan predictions
+
+![Fan predictions and locked-over state](docs/screenshots/fan-predictions.webp)
+
+*Fan predictions and locked-over state.*
+
+### 05 · Fan Zone
+
+![Fan Zone conversation](docs/screenshots/fan-zone.webp)
+
+*Fan Zone conversation.*
+
+### 06 · Ask the Match
+
+![Ask the Match AI](docs/screenshots/ask-match-ai.webp)
+
+*Ask the Match AI.*
+
+### 07 · AI highlights
+
+![Innings highlights](docs/screenshots/ai-highlights.webp)
+
+*Innings highlights.*
+
+## Features
+
+- Automatic demo delivery generation at a configured 2.6-second interval while the service is running.
+- WebSocket event streaming, ordered sequence replay and reconnect support.
+- JWT authentication, bcrypt password hashing and server-enforced fan/admin roles.
+- Persistent PostgreSQL storage in production and SQLite for local development.
+- Over predictions with server-side locking and leaderboard scoring.
+- Fan chat with an in-process limit of five messages per ten seconds and fail-closed AI moderation.
+- Optional Groq commentary and innings summaries with deterministic fallbacks; grounded Q&A uses match facts rather than invented statistics.
+- Responsive interface, browser voice input where supported, and an installable PWA shell.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    U[Browser / Fan / Admin] <-->|HTTPS REST| S[Node.js + Express on Render]
+    U <-->|WebSocket events| W[WebSocket gateway]
+    S --> A[JWT authentication and cricket rules]
+    T[Demo simulator] --> A
+    A --> D[(Neon PostgreSQL)]
+    A --> W
+    S --> G[Groq API]
+    G --> S
+```
+
+The frontend, REST API, simulator and WebSocket gateway share a single Node.js service. PostgreSQL stores application state; local development can use SQLite instead. AI requests are separate from the immediate delivery broadcast path.
+
+### Delivery lifecycle
+
+```mermaid
+flowchart LR
+    A[Simulate delivery] --> B[Apply cricket rules]
+    B --> C[Persist event and sequence]
+    C --> D[Broadcast live event]
+    C --> E[Optional AI commentary]
+    E --> F[Commentary update]
+```
+
+## Technology stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | HTML, CSS, vanilla JavaScript |
+| Backend | Node.js 22+, Express |
+| Realtime | ws WebSocket library |
+| Database | PostgreSQL via pg; node:sqlite locally |
+| Authentication | JWT, bcryptjs |
+| AI | Groq OpenAI-compatible API |
+| Hosting | Render + Neon (Singapore database region) |
+| Testing | Node test runner, WebSocket consistency script |
+
+## Repository structure
+
+```text
+Krikbuzz-Live/
+├── public/                 # UI, styles, PWA assets
+├── server/
+│   ├── index.js            # API, auth, simulator and WebSocket
+│   ├── cricket.js          # Cricket rules and match facts
+│   ├── storage.js          # PostgreSQL / SQLite storage
+│   └── ai.js               # Commentary, moderation and Q&A
+├── tests/                  # Cricket and storage tests
+├── scripts/load.js         # WebSocket consistency probe
+├── docs/screenshots/       # Product gallery
+├── .env.example
+├── package.json
+├── package-lock.json
+├── ARCHITECTURE.md
+├── TEST_STATUS.md
+└── README.md
+```
+
+## Run locally · Windows PowerShell
+
+Prerequisites: Git, npm and Node.js 22 or newer with `node:sqlite` support.
 
 ```powershell
-cd C:\flutter_projects
-Expand-Archive -Path "$HOME\Downloads\Krikbuzz-Live.zip" -DestinationPath "." -Force
-cd .\Krikbuzz-Live
+git clone https://github.com/KiranKumar01-01/Krikbuzz-Live.git
+cd Krikbuzz-Live
+npm ci
 Copy-Item .env.example .env
 node -e "console.log(require('node:crypto').randomBytes(40).toString('hex'))"
 notepad .env
-npm install
+```
+
+Set the generated JWT secret and your private admin credentials in `.env`. Use a supported Groq model available to your account.
+
+```dotenv
+PORT=4000
+NODE_ENV=development
+JWT_SECRET=REPLACE_WITH_RANDOM_SECRET_AT_LEAST_32_CHARACTERS
+DATABASE_URL=
+PGSSL=true
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=REPLACE_WITH_STRONG_PASSWORD
+SIM_INTERVAL_MS=2600
+GROQ_API_KEY=
+GROQ_MODEL=qwen/qwen3.8-27b
+LLM_BASE_URL=https://api.groq.com/openai/v1
+LLM_TIMEOUT_MS=15000
+```
+
+An empty `DATABASE_URL` enables local SQLite. Configure a real Groq key to enable AI moderation. Never commit `.env`, keys or passwords.
+
+```powershell
 npm test
 npm start
 ```
 
-In `.env`, set `JWT_SECRET` to the generated random string (do not paste it into chat), `ADMIN_EMAIL` and a strong `ADMIN_PASSWORD`. `DATABASE_URL` is optional locally: no URL means local `data/krikbuzz.sqlite`, using built-in `node:sqlite` in Node 22+. For cloud hosting, use **PostgreSQL** (`DATABASE_URL`) rather than the ephemeral SQLite database. Open `http://localhost:4000` in Chrome. Signup creates the `fan` role only. To test admin actions, sign in using the admin credentials set in `.env` **before first server start**. Existing admin passwords are not automatically reset on every restart.
+Open [http://localhost:4000](http://localhost:4000). Public signup creates a fan account. Admin credentials are provisioned server-side; existing admin passwords are not automatically reset on restart.
 
-## AI setup
+## API reference
 
-Obtain your own API key through the relevant provider account. Set `GROQ_API_KEY` for LLM commentary and mandatory AI moderation. Default model and endpoint are shown in `.env.example`. Without a key, balls still get **deterministic** short commentary and grounded Q&A is still available; chat **fails closed with HTTP 422** rather than pretending an AI moderation check ran. An unreachable AI provider likewise fails closed for chat. Do not expose secrets through the UI or Git.
+Protected operations require a Bearer JWT. `:id` is the match identifier (`demo` for the simulator).
 
-## Contract
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/health` | Health check |
+| POST | `/api/auth/signup` | Register fan |
+| POST | `/api/auth/login` | Authenticate |
+| GET | `/api/matches` | List matches |
+| GET | `/api/matches/:id` | Match snapshot |
+| GET | `/api/matches/:id/balls?since=N` | Replay delivery events |
+| GET / POST | `/api/matches/:id/predictions` | Read / submit predictions |
+| GET | `/api/matches/:id/leaderboard` | Prediction rankings |
+| GET / POST | `/api/matches/:id/chat` | Read / send chat |
+| POST | `/api/matches/:id/ask` | Match question |
+| GET | `/api/matches/:id/summaries` | Innings summaries |
+| POST | `/api/matches/:id/simulate` | Admin simulator controls |
+| WS | `/ws?matchId=demo&since=N` | Live event stream |
 
-| Requirement | Path / feature |
+Example prediction body:
+
+```json
+{"innings":1,"over":0,"bucket":"6-10"}
+```
+
+## Prediction system
+
+| Bucket | Over total |
 |---|---|
-| Health | `GET /api/health` returns `{ "status": "ok" }` |
-| JWT signup/login | `POST /api/auth/signup`, `POST /api/auth/login` |
-| Match overview | `GET /api/matches` |
-| Replay | `GET /api/matches/demo/balls?since=11` |
-| Live | `GET /ws?matchId=demo&since=11` (WebSocket upgrade) |
-| Predict | `POST /api/matches/demo/predictions` with `{ "innings": 1, "over": 0, "bucket": "6-10" }` |
-| Leaderboard | `GET /api/matches/demo/leaderboard` |
-| Chat | `POST /api/matches/demo/chat` with `{ "text": "Amazing shot!" }` |
-| Ask | `POST /api/matches/demo/ask` with `{ "question": "Who is top scorer?" }` |
-| Simulator controls | `POST /api/matches/demo/simulate` with `{ "action": "wicket" }`, admin only |
+| `0-5` | 0–5 runs |
+| `6-10` | 6–10 runs |
+| `11+` | 11 or more runs |
 
-Demo sends a ball every 2.6 seconds while running (except during slow database/CPU conditions). Delivery messages are `{ "type": "ball", "seq": 1, "matchId": "demo", "ball": {...} }`. Snapshot replay selects `seq > since` in ascending order. The server buffers live broadcasts while replaying, deduplicating by seq.
+| Outcome | Points |
+|---|---:|
+| Exact bucket | 10 |
+| Adjacent bucket | 3 |
+| Otherwise | 0 |
 
-**Important limitation:** The demo resets balls when the second innings finishes to loop indefinitely, while preserving the next sequence counter in the `state` table. It is not a durable archive of all historical match cycles; for a production implementation use distinct match-cycle IDs and keep historic deliveries. `GET /api/matches/demo/balls?since=...` returns the currently active demo cycle. Load-test against the active cycle rather than across a reset.
+Predictions are intended to lock when the target over starts. The server enforces one prediction per user per over. Concurrent locking and scoring still require acceptance testing.
 
-## Local smoke test
+## Cloud deployment
 
-1. Start `npm start`; check `http://localhost:4000/api/health`.
-2. Register from the UI and log in. Use the prediction buttons **before the first ball of a new over**.
-3. Open the site in two browsers, observe identical live scores and message feed. Disconnect one browser's internet and reconnect; ensure `seq` catches up.
-4. Send chat with Groq configured. Flood 6 messages in under 10 seconds; the sixth should receive HTTP 429.
-5. Test an abusive message and verify HTTP 422.
-6. Log in as admin and test pause/resume, six, wicket and speed controls.
-7. Run `npm run load` with server running; verify it reports no sequence gaps. Use browser devtools or a more rigorous probe to measure sub-second fan-out. The current load script checks event consistency, not a complete p99 latency SLA.
-8. Stop and restart; users and ball history should survive locally.
+The application was successfully deployed to Render on 25 December 2026 with Neon PostgreSQL.
 
-## Deploy on Railway (recommended setup for this package)
+| Setting | Value |
+|---|---|
+| Branch | main |
+| Build command | `npm ci` |
+| Start command | `npm start` |
+| Health path | `/api/health` |
+| Port | 4000 |
+| Database | Neon PostgreSQL, Singapore |
 
-1. Create a **new, public GitHub repository after 21 Dec 2026 00:00 IST**. Do not reuse or fork the supplied reference as the submission unless contest rules explicitly permit it.
-2. Push this project (see `DEPLOY_WINDOWS.md`).
-3. On [Railway](https://railway.com/), create a new project → Deploy from GitHub repo; add a PostgreSQL database from Railway's database templates.
-4. Set the app `DATABASE_URL` to the **Postgres service variable reference** provided by Railway (not a localhost URL). Set `PGSSL=false` for Railway internal PostgreSQL if Railway's internal certificate/config requires it. Configure `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `GROQ_API_KEY`, and optionally `GROQ_MODEL`.
-5. Build command `npm install`, start command `npm start`. Generate a public domain. The app binds to Railway's `PORT` automatically. Test the public `/api/health` and public WebSocket; ensure database data survives a redeploy.
-6. Choose an **always-on service** and check plan limits / credits to ensure it will operate through **31 Jan 2027**; a free/sleeping tier may fail the competition's continuous 3-second demo and 50-client test. Hosting can incur fees. Verify plan details in Railway's current dashboard.
-7. Verify a clean incognito session, signup, admin login, prediction, realtime and AI. Use `LOAD_URL=wss://YOURDOMAIN/ws?matchId=demo&since=0` plus `npm run load` to smoke-test connectivity. Run a separate measured 50-client latency test before claiming the 1-second SLA.
+Set production environment variables in Render, including `DATABASE_URL`, `PGSSL=true`, `JWT_SECRET`, admin credentials and Groq configuration. Keep a single instance for the current simulator architecture.
 
-Do **not** deploy a long-running WebSocket server to a static Vercel-only deployment. Keep Node API, WebSocket and simulator together on a process host.
+**Live:** https://krikbuzz-live-9wmv.onrender.com
 
-## Feature checklist
+## Testing and release status
 
-- M1: Server-enforced fan/admin JWT, bcrypt password hashing.
-- M2: Persisted monotonic sequence, score, wicket/extra/legal-ball rules, batting and bowling statistics (simplified simulation).
-- M3: Native WebSocket fanout, ordered `since` replay and late-event buffer; ping/pong heartbeat.
-- M4: One-per-over prediction unique index, server-side lock after first ball, bucket scoring and ranked leaderboard.
-- M5: Persistent fan chat, in-process 5/10s rate limit and Groq moderation with fail-closed 422.
-- M6: Nonblocking AI commentary where configured and deterministic grounded Q&A. AI provider may fall back to deterministic commentary if unavailable.
-- M7: Mobile-first UI, text labels, keyboard controls, empty/error/loading states.
-- G2: End-of-innings highlights, optional Groq generation.
-- Bonus: Installable PWA shell, last cached scorecard, browser voice input where supported, and client-side wicket notifications while the page is open. Not server-side push notifications.
-- G1 **NOT IMPLEMENTED**: Redis multi-instance hub. This is a **single instance** architecture.
+| Check | Evidence / status |
+|---|---|
+| Original package unit tests | 8/8 passed in package build environment |
+| Original JavaScript syntax checks | Passed in package build environment |
+| Render dependency install and build | Passed; 0 audit vulnerabilities reported |
+| Production PostgreSQL startup | Passed; server reported `with pg` |
+| Public deployment | Render reported service live |
+| Local UI | Screenshots included above |
+| Production auth, predictions, chat and Q&A | End-to-end acceptance testing pending |
+| 50-client WebSocket latency | Not yet measured |
+| Continuous availability through 31 January 2027 | Not guaranteed on free hosting |
 
-## AI assistance transparency
+To run the WebSocket consistency probe:
 
-The project code was generated with AI assistance. Review, run, test, modify and be prepared to explain all code before representing the work as your own. Do not copy or claim authorship of another contestant's repository. Add your personal AI tool usage record, and keep accurate acceptance testing results.
+```powershell
+$env:LOAD_URL = 'wss://krikbuzz-live-9wmv.onrender.com/ws?matchId=demo&since=0'
+$env:LOAD_CLIENTS = '50'
+npm run load
+```
 
-## Test log / acceptance record
+This probe compares received sequences; it does not establish a sub-second latency SLA. Test within one active demo cycle.
 
-`node --test tests/cricket.test.js`: inspect the output on your laptop. Full DB/WebSocket/hosting tests should be logged only after running. Add test dates and actual observations here before submitting.
+## Known limitations and future work
 
-## Reference
+- Render Free may suspend the service during inactivity; an always-on deployment is needed to guarantee uninterrupted simulation.
+- Groq rate limits can affect commentary and moderation availability. Chat fails closed when moderation is unavailable.
+- Demo cycles reset delivery history while preserving the sequence counter; this is not a permanent archive of all matches.
+- The current architecture is single-instance; distributed Redis fan-out and distributed rate limiting are not implemented.
+- Full competition compliance requires measured load testing and production feature verification.
 
-Public repository `Chandushre/KrikkBuzz_LIve` was consulted for its documented architecture/status and the challenge contract, **not copied wholesale**. This repository uses its own simplified service structure and UI.
+## Credits
+
+**Project:** Krikbuzz Live · India AI Open 2026
+
+**GitHub:** [KiranKumar01-01](https://github.com/KiranKumar01-01)
+
+Developed with AI assistance. The public [reference project](https://github.com/Chandushre/KrikkBuzz_LIve) informed documentation presentation and challenge understanding; this implementation uses its own Node.js/Express service structure.
+
+<div align="center">
+
+**Built for cricket fans. Every ball matters. 🏏**
+
+</div>
