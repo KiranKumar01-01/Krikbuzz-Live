@@ -21,7 +21,7 @@ A real-time cricket experience built for **India AI Open 2026 — Round 2**.
 
 Krikbuzz Live combines a stadium-inspired dark interface, a simulated India versus Australia T20 match, live scores, fan engagement and match intelligence in one workspace.
 
-![Public match centre](docs/screenshots/landing-hero.webp)
+![Public match centre](docs/screenshots/landing-hero.webp.png)
 
 *Public match centre with live score, wickets, overs and run rate.*
 
