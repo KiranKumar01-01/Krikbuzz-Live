@@ -1,0 +1,16 @@
+import fs from 'node:fs';import path from 'node:path';import {DatabaseSync} from 'node:sqlite';
+const defs=[
+ `CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY,email TEXT UNIQUE NOT NULL,name TEXT NOT NULL,password_hash TEXT NOT NULL,role TEXT NOT NULL,created_at TEXT NOT NULL)`,
+ `CREATE TABLE IF NOT EXISTS balls (match_id TEXT NOT NULL,seq INTEGER NOT NULL,innings INTEGER NOT NULL,over_no INTEGER NOT NULL,ball_no INTEGER NOT NULL,legal INTEGER NOT NULL,bat_runs INTEGER NOT NULL,extra_runs INTEGER NOT NULL,total_runs INTEGER NOT NULL,extra_type TEXT,wicket INTEGER NOT NULL,batter TEXT NOT NULL,bowler TEXT NOT NULL,batting_team TEXT NOT NULL,bowling_team TEXT NOT NULL,commentary TEXT,created_at TEXT NOT NULL,PRIMARY KEY(match_id,seq))`,
+ `CREATE TABLE IF NOT EXISTS predictions(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,match_id TEXT NOT NULL,innings INTEGER NOT NULL,over_no INTEGER NOT NULL,bucket TEXT NOT NULL,points INTEGER,created_at TEXT NOT NULL,UNIQUE(user_id,match_id,innings,over_no))`,
+ `CREATE TABLE IF NOT EXISTS chats(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,match_id TEXT NOT NULL,text TEXT NOT NULL,created_at TEXT NOT NULL)`,
+ `CREATE TABLE IF NOT EXISTS summaries(innings INTEGER PRIMARY KEY, text TEXT NOT NULL,created_at TEXT NOT NULL)`,
+ `CREATE TABLE IF NOT EXISTS state (key TEXT PRIMARY KEY, value TEXT NOT NULL)`,
+ `CREATE INDEX IF NOT EXISTS idx_balls_match_innings_over ON balls(match_id,innings,over_no)`,
+ `CREATE INDEX IF NOT EXISTS idx_chat_match ON chats(match_id,created_at)`
+];
+export async function openStore(){const url=process.env.DATABASE_URL;if(url){const {default:pg}=await import('pg');const pool=new pg.Pool({connectionString:url,ssl:process.env.PGSSL==='false'?false:{rejectUnauthorized:false}});for(const d of defs)await pool.query(d);return {
+ type:'pg',async all(sql,params=[]){return (await pool.query(sql.replace(/\?/g,(_,x)=>'?'),params)).rows;},async one(sql,params=[]){return (await pool.query(sql,params)).rows[0]||null;},async run(sql,params=[]){return pool.query(sql,params);},async transaction(fn){const client=await pool.connect();try{await client.query('BEGIN');const q={all:async(s,p=[])=> (await client.query(s,p)).rows,one:async(s,p=[])=> (await client.query(s,p)).rows[0]||null,run:(s,p=[])=>client.query(s,p)};const v=await fn(q);await client.query('COMMIT');return v;}catch(e){await client.query('ROLLBACK');throw e;}finally{client.release();}},close:()=>pool.end()};}
+ const name=process.env.SQLITE_PATH||path.resolve('data/krikbuzz.sqlite');fs.mkdirSync(path.dirname(name),{recursive:true});const db=new DatabaseSync(name);db.exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;');defs.forEach(s=>db.exec(s));const one=(s,p=[])=>db.prepare(s).get(...p)||null;const all=(s,p=[])=>db.prepare(s).all(...p);const run=(s,p=[])=>db.prepare(s).run(...p);return {type:'sqlite',all:async(s,p)=>all(s,p),one:async(s,p)=>one(s,p),run:async(s,p)=>run(s,p),async transaction(fn){db.exec('BEGIN IMMEDIATE');try{const out=await fn({all:async(s,p)=>all(s,p),one:async(s,p)=>one(s,p),run:async(s,p)=>run(s,p)});db.exec('COMMIT');return out;}catch(e){db.exec('ROLLBACK');throw e;}},close:async()=>db.close()};}
+export const P=(store,n)=>store.type==='pg'?'$'+n:'?';
+export function sql(store,template,...args){let i=0;return [template.replace(/\?/g,()=>P(store,++i)),args];}

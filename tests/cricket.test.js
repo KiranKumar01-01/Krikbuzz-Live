@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {bucketOf,bucketPoints,inningsStats,createDelivery,completed,answerFromFacts,factsFromBalls,overText} from '../server/cricket.js';
+test('buckets boundaries',()=>{assert.equal(bucketOf(5),'0-5');assert.equal(bucketOf(6),'6-10');assert.equal(bucketOf(11),'11+');});
+test('prediction correct and adjacent scores',()=>{assert.equal(bucketPoints('6-10',7),10);assert.equal(bucketPoints('0-5',7),3);assert.equal(bucketPoints('0-5',15),0);});
+test('wide and no ball do not advance legal deliveries',()=>{const x=createDelivery({seq:1,previous:[],innings:1,forced:'wide'}),y=createDelivery({seq:2,previous:[x],innings:1,forced:'no-ball'});const z=inningsStats([x,y]);assert.equal(z.legalBalls,0);assert.equal(z.runs,2);assert.equal(z.overs,'0.0');});
+test('six legal deliveries complete one over',()=>{const items=Array.from({length:6},(_,i)=>({legal:true,total_runs:1,extra_runs:0,bat_runs:1,wicket:false}));assert.equal(inningsStats(items).overs,'1.0');assert.equal(inningsStats(items).runRate,6);});
+test('innings finishes on 120 legal balls',()=>{const balls=Array.from({length:120},(_,i)=>({innings:1,legal:true,total_runs:1,wicket:0,bat_runs:1,extra_runs:0}));assert.equal(completed(balls,1),true);});
+test('unknown grounded questions are refused',()=>{const b=createDelivery({seq:1,previous:[],innings:1,forced:'4'});const f=factsFromBalls([b]);assert.match(answerFromFacts('What is the pitch temperature?',f),/cannot verify/i);assert.match(answerFromFacts('who is top scorer?',f),/4 runs/);});
+test('over formatting and extra accounting',()=>{assert.equal(overText(17),'2.5');const b=createDelivery({seq:1,previous:[],innings:1,forced:'W'});assert.equal(inningsStats([b]).wickets,1);});
